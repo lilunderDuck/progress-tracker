@@ -19,6 +19,15 @@ const header__line = css`
   }
 `
 
+const header__stickyHeader = css`
+  width: 100%;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: var(--mantle);
+  user-select: none;
+`
+
 const header__progress = css`
   width: 200px;
 `
@@ -39,7 +48,7 @@ export function AnimeProgressTrackerHead() {
   const { setting$ } = useGlobalContext()
 
   return (
-    <>
+    <div class={header__stickyHeader}>
       <div class={header__line}>
         <div class={header__name}></div>
         <div class={`table__extraLeftPadding ${header__progress}`}>Progress</div>
@@ -64,6 +73,6 @@ export function AnimeProgressTrackerHead() {
         <div class={header__statusCategory}></div>
         <div class={header__notes}>Notes</div>
       </div>
-    </>
+    </div>
   )
 }
