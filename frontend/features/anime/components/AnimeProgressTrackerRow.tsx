@@ -10,6 +10,8 @@ import { ALL_ANIME_CATEGORY_TYPES, AnimeTrackerEntry, AnimeTrackerNote } from ".
 
 const row__root = css`
   display: flex;
+  align-items: center;
+  border-radius: 6px;
   gap: 5px;
   & .entry__editButton {
     opacity: 0;
