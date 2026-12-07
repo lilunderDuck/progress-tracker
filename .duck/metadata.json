@@ -1,6 +1,6 @@
 {
   "title": "Did I even watch/read this?",
-  "id": "toast-progress-tracker-list",
+  "id": "progress-tracker",
   "description": "Fancy progress tracker list, not powered by Microsoft Excel or Google Sheet.",
   "type": "public",
   "status": "paused",
