@@ -3,20 +3,19 @@ package db
 import (
 	"bufio"
 	"os"
-	"server/backend/debug"
-	"server/backend/flags"
+	"toast/duckutils/backend/debug"
 
 	"github.com/elliotchance/orderedmap/v2"
 )
 
 // Close closes the store's file if it isn't already closed. Will also flush to buffer if useBuffer is true.
 func (store *GDStore) Close() error {
-	if flags.DEBUG_MODE {
+	if debug.IS_ENABLED {
 		debug.InfoLabelf("gdstore", "closing %s", debug.FormatPath(store.FilePath))
 	}
 
 	if store.file == nil {
-		if flags.DEBUG_MODE {
+		if debug.IS_ENABLED {
 			debug.WarnLabelf("gdstore", "database is already closed")
 		}
 		return nil
@@ -24,7 +23,7 @@ func (store *GDStore) Close() error {
 
 	err := store.Flush()
 	if err != nil {
-		if flags.DEBUG_MODE {
+		if debug.IS_ENABLED {
 			debug.ErrLabelf("gdstore", "failed to flush buffer on close:\n%v", err)
 		}
 		return err
@@ -32,7 +31,7 @@ func (store *GDStore) Close() error {
 
 	err = store.file.Close()
 	if err != nil {
-		if flags.DEBUG_MODE {
+		if debug.IS_ENABLED {
 			debug.ErrLabelf("gdstore", "failed to close file handle:\n%v", err)
 		}
 		return err
@@ -63,7 +62,7 @@ func (store *GDStore) Consolidate() error {
 
 	// Make sure active file handle is flushed and closed
 	if err := store.Close(); err != nil {
-		if flags.DEBUG_MODE {
+		if debug.IS_ENABLED {
 			debug.ErrLabelf("gdstore", "failed closing store prior to consolidation:\n%v", err)
 		}
 		return err
@@ -72,7 +71,7 @@ func (store *GDStore) Consolidate() error {
 	// Directly recreate/truncate the file (no .bak backup produced)
 	file, err := os.OpenFile(store.FilePath, os.O_TRUNC|os.O_CREATE|os.O_WRONLY, 0644)
 	if err != nil {
-		if flags.DEBUG_MODE {
+		if debug.IS_ENABLED {
 			debug.ErrLabelf("gdstore", "unable to truncate/create file at %s during consolidation:\n%v", debug.FormatPath(store.FilePath), err)
 		}
 		return err
@@ -89,7 +88,7 @@ func (store *GDStore) Consolidate() error {
 	}
 
 	if err := store.appendEntriesToFile(orderedEntries); err != nil {
-		if flags.DEBUG_MODE {
+		if debug.IS_ENABLED {
 			debug.ErrLabelf("gdstore", "failed writing entries during consolidation:\n%v", err)
 		}
 		return err
@@ -131,7 +130,7 @@ func (store *GDStore) loadFromDisk() error {
 		if err != nil {
 			// FIXED: Replaced silent 'continue' with explicit line parse failure returning
 			_ = file.Close()
-			if flags.DEBUG_MODE {
+			if debug.IS_ENABLED {
 				debug.ErrLabelf("gdstore", "corrupted record on line %d:\n%v", lineNum, err)
 			}
 			return err
@@ -147,7 +146,7 @@ func (store *GDStore) loadFromDisk() error {
 
 	if err := scanner.Err(); err != nil {
 		_ = file.Close()
-		if flags.DEBUG_MODE {
+		if debug.IS_ENABLED {
 			debug.ErrLabelf("gdstore", "failed during scanning: %v", err)
 		}
 		return err
@@ -155,7 +154,7 @@ func (store *GDStore) loadFromDisk() error {
 
 	// FIXED: Explicitly handle file close error on reading completion
 	if err := file.Close(); err != nil {
-		if flags.DEBUG_MODE {
+		if debug.IS_ENABLED {
 			debug.ErrLabelf("gdstore", "failed to close file after reading disk:\n%v", err)
 		}
 		return err

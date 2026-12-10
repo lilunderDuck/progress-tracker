@@ -4,11 +4,10 @@ import (
 	"bufio"
 	"fmt"
 	"os"
-	"server/backend/debug"
-	"server/backend/flags"
 	"strconv"
 	"strings"
 	"sync"
+	"toast/duckutils/backend/debug"
 
 	"github.com/elliotchance/orderedmap/v2"
 )
@@ -48,7 +47,7 @@ var internalDbPool = map[string]*GDStore{}
 
 // New creates a new GDStore
 func New(filePath string) *GDStore {
-	if flags.DEBUG_MODE {
+	if debug.IS_ENABLED {
 		debug.InfoLabelf("gdstore", "opening %s", debug.FormatPath(filePath))
 	}
 
@@ -68,7 +67,7 @@ func New(filePath string) *GDStore {
 func GetInstanceOrElseOpen(filePath string) *GDStore {
 	dbInstance, ok := internalDbPool[filePath]
 	if !ok {
-		if flags.DEBUG_MODE {
+		if debug.IS_ENABLED {
 			debug.WarnLabelf("gdstore", "database is not opened: %s, attempting to reopen...", debug.FormatPath(filePath))
 		}
 		dbInstance = New(filePath)
@@ -110,7 +109,7 @@ func (store *GDStore) WithPersistence(persistence bool) *GDStore {
 // The bool is particularly useful if you want to differentiate between a key that has a nil value, and a
 // key that doesn't exist
 func (store *GDStore) Get(key string) (value []byte, ok bool) {
-	if flags.DEBUG_MODE {
+	if debug.IS_ENABLED {
 		debug.InfoLabelf("gdstore", "get value with key: %s", key)
 	}
 
@@ -122,7 +121,7 @@ func (store *GDStore) Get(key string) (value []byte, ok bool) {
 
 // GetString does the same thing as Get, but converts the value to a string
 func (store *GDStore) GetString(key string) (valueAsString string, ok bool) {
-	if flags.DEBUG_MODE {
+	if debug.IS_ENABLED {
 		debug.InfoLabelf("gdstore", "get string with key: %s", key)
 	}
 
@@ -136,7 +135,7 @@ func (store *GDStore) GetString(key string) (valueAsString string, ok bool) {
 
 // GetInt does the same thing as Get, but converts the value to an int
 func (store *GDStore) GetInt(key string) (valueAsInt int, ok bool, err error) {
-	if flags.DEBUG_MODE {
+	if debug.IS_ENABLED {
 		debug.InfoLabelf("gdstore", "get int with key: %s", key)
 	}
 
@@ -150,7 +149,7 @@ func (store *GDStore) GetInt(key string) (valueAsInt int, ok bool, err error) {
 
 // Put creates an entry or updates the value of an existing key
 func (store *GDStore) Put(key string, value []byte) error {
-	if flags.DEBUG_MODE {
+	if debug.IS_ENABLED {
 		debug.InfoLabelf("gdstore", "set: %s = %.20s", key, value)
 	}
 
@@ -162,7 +161,7 @@ func (store *GDStore) Put(key string, value []byte) error {
 
 // PutAll creates or updates a map of entries
 func (store *GDStore) PutAll(entries map[string][]byte) error {
-	if flags.DEBUG_MODE {
+	if debug.IS_ENABLED {
 		debug.InfoLabelf("gdstore", "putting all values...")
 	}
 
@@ -176,7 +175,7 @@ func (store *GDStore) PutAll(entries map[string][]byte) error {
 
 // Delete removes a key from the store
 func (store *GDStore) Delete(key string) error {
-	if flags.DEBUG_MODE {
+	if debug.IS_ENABLED {
 		debug.InfoLabelf("gdstore", "delete value with key: %s", key)
 	}
 
@@ -319,7 +318,7 @@ func (store *GDStore) GetPageKeys(page, pageSize int) PageResult[string] {
 }
 
 func (store *GDStore) ValuesAsStringFast() string {
-	if flags.DEBUG_MODE {
+	if debug.IS_ENABLED {
 		debug.InfoLabelf("gdstore", "fast getting all items...")
 	}
 

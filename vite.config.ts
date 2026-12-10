@@ -15,7 +15,7 @@ export default defineConfig(({ command }) => {
       devtools(), 
       solidPlugin(), 
       molcssPlugin({
-        content: 'frontend/**/*.{js,jsx,ts,tsx}',
+        content: ['frontend/**/*.{js,jsx,ts,tsx}', 'duckutils/frontend/components/**/*.{js,jsx,ts,tsx}'],
       })
     ],
     server: {

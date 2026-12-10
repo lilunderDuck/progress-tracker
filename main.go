@@ -2,47 +2,36 @@ package main
 
 import (
 	"embed"
-	"io/fs"
 	"net/http"
-	"server/backend/debug"
-	"server/backend/flags"
-	"server/backend/internals"
-	"server/backend/server/routes"
-	"server/backend/utils"
+
+	"toast/backend"
+	"toast/backend/server/routes"
+	"toast/duckutils/backend/app"
+	"toast/duckutils/backend/app/native"
+	"toast/duckutils/backend/carriage"
 )
 
 //go:embed build/dist/index.html build/dist/assets/*
 var appAssets embed.FS
 
 func main() {
-	publicFS, err := fs.Sub(appAssets, "build/dist")
-	if err != nil {
-		panic(err)
-	}
+	appInstance := app.NewApp()
+	appInstance.Init(appAssets, "build/dist", "http://localhost:34540")
+	// common.EnsureDirIsCreated(internals.DATA_DIRECTORY)
+	// server := &http.Server{Addr: ":34540"}
 
-	utils.EnsureDirIsCreated(internals.DATA_DIRECTORY)
-	server := &http.Server{Addr: ":34540"}
+	routes.RegisterAnimeTrackerRoute()
+	routes.RegisterFilmTrackerRoute()
 
-	routes.AppAssetsRoute(publicFS)
-	routes.NativeRoute()
-	animeTrackerCleanUpFn := routes.AnimeTrackerRoute()
-	filmTrackerCleanUpFn := routes.FilmTrackerRoute()
-	routes.NewHeartbeat().RegisterRouteAndStart(func() {
-		animeTrackerCleanUpFn()
-		filmTrackerCleanUpFn()
+	carriage.Register("/openSavedLocation", func(res http.ResponseWriter, req *http.Request) {
+		err := native.OpenExplorer(backend.DATA_DIRECTORY)
+		if err != nil {
+			carriage.ResponseInText(res, 500, "Failed to reveal saved data location")
+			return
+		}
+
+		carriage.ResponseSuccess(res)
 	})
 
-	if !flags.DEV_MODE {
-		utils.OpenBrowser(300, "http://localhost:34540")
-	}
-
-	if flags.DEBUG_MODE {
-		debug.InfoLabelf("server", "local server starts running on port %s", server.Addr)
-	}
-
-	if err := server.ListenAndServe(); err != http.ErrServerClosed {
-		if flags.DEBUG_MODE {
-			debug.WarnLabelf("server", "%v", err)
-		}
-	}
+	appInstance.Start(":34540")
 }

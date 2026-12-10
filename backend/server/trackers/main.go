@@ -5,12 +5,11 @@ import (
 	"fmt"
 	"net/http"
 	"path/filepath"
-	"server/backend/db"
-	"server/backend/debug"
-	"server/backend/flags"
-	"server/backend/internals"
-	"server/backend/server"
-	"server/backend/utils"
+	"toast/backend"
+	"toast/backend/db"
+	"toast/duckutils/backend/carriage"
+	"toast/duckutils/backend/common"
+	"toast/duckutils/backend/debug"
 
 	"dario.cat/mergo"
 	"github.com/go-playground/validator/v10"
@@ -42,7 +41,7 @@ const (
 
 // soft-reference to a minecraft achievement
 func returnToSender(res http.ResponseWriter, expectedRequest string, got string) {
-	server.ResponseInText(
+	carriage.ResponseInText(
 		res,
 		http.StatusMethodNotAllowed,
 		fmt.Sprintf(ERR_INVALID_METHOD, expectedRequest, got),
@@ -50,7 +49,7 @@ func returnToSender(res http.ResponseWriter, expectedRequest string, got string)
 }
 
 func lostInTransport(res http.ResponseWriter, expectedQuery string) {
-	server.ResponseInText(
+	carriage.ResponseInText(
 		res,
 		http.StatusForbidden,
 		fmt.Sprintf(ERR_MISSING_PARAM, expectedQuery),
@@ -70,12 +69,12 @@ func ejectAndAbandon(res http.ResponseWriter, errorCode string, additionalError 
 	case ERR_DB_DELETE_ENTRY:
 		statusCode = http.StatusInternalServerError
 	default:
-		if flags.DEBUG_MODE {
+		if debug.IS_ENABLED {
 			panic("case not handled: " + errorCode)
 		}
 	}
 
-	server.ResponseInText(
+	carriage.ResponseInText(
 		res,
 		statusCode,
 		fmt.Sprintf(ERR_FAILED_TO_PARSE_REQUEST, additionalError),
@@ -85,12 +84,12 @@ func ejectAndAbandon(res http.ResponseWriter, errorCode string, additionalError 
 func CreateTrackerRoute[Data any](
 	createData CreateTrackerDataFn[Data],
 	options CreateTrackerRouteOption,
-) server.RouteCloseFn {
-	if flags.DEBUG_MODE {
+) carriage.RouteCloseFn {
+	if debug.IS_ENABLED {
 		debug.InfoLabelf("trackers", "creating new tracker route for name: \"%s\" with options: %#v", options.Name, options)
 	}
 
-	dbStore := db.New(filepath.Join(internals.DATA_DIRECTORY, options.DbFileName))
+	dbStore := db.New(filepath.Join(backend.DATA_DIRECTORY, options.DbFileName))
 	validate := validator.New()
 
 	// in here, I shall not pratice the chaos of writing "good" backend-code
@@ -100,22 +99,22 @@ func CreateTrackerRoute[Data any](
 	UPDATE_ENTRY := fmt.Sprintf("/duck_api/%s/update_this/{id}", options.Name)
 	DELETE_ENTRY := fmt.Sprintf("/duck_api/%s/yeet_this/{id}", options.Name)
 
-	server.Register(GET_ALL_ENTRIES, func(res http.ResponseWriter, req *http.Request) {
+	carriage.Register(GET_ALL_ENTRIES, func(res http.ResponseWriter, req *http.Request) {
 		if req.Method != "GET" {
 			returnToSender(res, "GET", req.Method)
 			return
 		}
 
-		server.ResponseInText(res, http.StatusOK, dbStore.ValuesAsStringFast())
+		carriage.ResponseInText(res, http.StatusOK, dbStore.ValuesAsStringFast())
 	})
 
-	server.Register(ADD_ENTRY, func(res http.ResponseWriter, req *http.Request) {
+	carriage.Register(ADD_ENTRY, func(res http.ResponseWriter, req *http.Request) {
 		if req.Method != "POST" {
 			returnToSender(res, "POST", req.Method)
 			return
 		}
 
-		requestData, err := server.ReadRequestInJson[Data](req)
+		requestData, err := carriage.ReadRequestInJson[Data](req)
 		if err != nil {
 			ejectAndAbandon(res, ERR_FAILED_TO_PARSE_REQUEST, err)
 			return
@@ -129,17 +128,17 @@ func CreateTrackerRoute[Data any](
 		entryId, rawData, err := createData(requestData)
 
 		if err = dbStore.Put(entryId, []byte(rawData)); err != nil {
-			if flags.DEBUG_MODE {
+			if debug.IS_ENABLED {
 				debug.InfoLabelf("trackers", "failed to create entry data for \"%s\": %v", options.Name, err)
 			}
 			ejectAndAbandon(res, ERR_DB_UPDATE_ERROR, err)
 			return
 		}
 
-		server.ResponseInText(res, http.StatusCreated, rawData)
+		carriage.ResponseInText(res, http.StatusCreated, rawData)
 	})
 
-	server.Register(UPDATE_ENTRY, func(res http.ResponseWriter, req *http.Request) {
+	carriage.Register(UPDATE_ENTRY, func(res http.ResponseWriter, req *http.Request) {
 		if req.Method != "PATCH" {
 			returnToSender(res, "PATCH", req.Method)
 			return
@@ -151,7 +150,7 @@ func CreateTrackerRoute[Data any](
 			return
 		}
 
-		requestData, err := server.ReadRequestInJson[Data](req)
+		requestData, err := carriage.ReadRequestInJson[Data](req)
 		if err != nil {
 			ejectAndAbandon(res, ERR_FAILED_TO_PARSE_REQUEST, err)
 			return
@@ -163,7 +162,7 @@ func CreateTrackerRoute[Data any](
 			return
 		}
 
-		existingData, err := utils.ParseJsonString[Data](rawData)
+		existingData, err := common.ParseJsonString[Data](rawData)
 		if err != nil {
 			ejectAndAbandon(res, ERR_FAILED_TO_PARSE_JSON, err)
 			return
@@ -175,16 +174,16 @@ func CreateTrackerRoute[Data any](
 		}
 
 		// oh my god I'm going to get sick of "if err != nil"...
-		newRawData := utils.StringifyJson(existingData)
+		newRawData := common.StringifyJson(existingData)
 		if err := dbStore.Put(entryId, []byte(newRawData)); err != nil {
 			ejectAndAbandon(res, ERR_DB_UPDATE_ERROR, err)
 			return
 		}
 
-		server.ResponseInText(res, http.StatusOK, newRawData)
+		carriage.ResponseInText(res, http.StatusOK, newRawData)
 	})
 
-	server.Register(DELETE_ENTRY, func(res http.ResponseWriter, req *http.Request) {
+	carriage.Register(DELETE_ENTRY, func(res http.ResponseWriter, req *http.Request) {
 		if req.Method != "DELETE" {
 			returnToSender(res, "DELETE", req.Method)
 			return
@@ -201,7 +200,7 @@ func CreateTrackerRoute[Data any](
 			return
 		}
 
-		server.ResponseInText(res, http.StatusOK, SUCC_ENTRY_DELETED)
+		carriage.ResponseInText(res, http.StatusOK, SUCC_ENTRY_DELETED)
 	})
 
 	return func() {

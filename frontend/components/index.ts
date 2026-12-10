@@ -1,2 +1,2 @@
-export * from "./ui"
+export * from "../../duckutils/frontend/components"
 export * from "./common"

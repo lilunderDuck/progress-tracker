@@ -1,9 +1,10 @@
 package routes
 
 import (
-	"server/backend/server"
-	"server/backend/server/trackers"
-	"server/backend/utils"
+	"toast/backend/server/trackers"
+	"toast/backend/utils"
+	"toast/duckutils/backend/carriage"
+	"toast/duckutils/backend/common"
 )
 
 type FilmEntryData struct {
@@ -17,12 +18,12 @@ type FilmEntryData struct {
 	ScoreNotes      []int    `json:"scoreNotes,omitempty"`
 }
 
-func FilmTrackerRoute() server.RouteCloseFn {
-	closeFn := trackers.CreateTrackerRoute[ProgressEntryData](
+func RegisterFilmTrackerRoute() carriage.RouteCloseFn {
+	closeFn := trackers.CreateTrackerRoute(
 		func(incomingData *ProgressEntryData) (entryId string, rawData string, anyError error) {
 			entryId = utils.GenerateRandomHexId(10)
 			incomingData.Id = entryId
-			rawData = utils.StringifyJson(incomingData)
+			rawData = common.StringifyJson(incomingData)
 			return
 		},
 		trackers.CreateTrackerRouteOption{

@@ -5,7 +5,7 @@ import { Component, createSignal, For, lazy, Show } from "solid-js"
 // ...
 import { css } from "molcss"
 // ...
-import { allowFocusRing, Button, Dialog, IDialogContentProps, Input, Spacer, Tag, Tooltip } from "../ui"
+import { allowFocusRing, Button, Dialog, IDialogContentProps, Input, Spacer, Tag, Tooltip } from "../"
 import { ProgressTrackerTableHandler } from "../../hook"
 import { PROGRESS_PICK_RANDOM_WITH_SUBSET, PROGRESS_TYPE_REGISTRY } from "../../api"
 

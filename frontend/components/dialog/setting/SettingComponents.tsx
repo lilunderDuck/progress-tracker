@@ -3,7 +3,7 @@ import { JSX } from "solid-js/jsx-runtime"
 // ...
 import { css } from "molcss"
 // ...
-import { ISelectProps, Select, SwitchInput, Tooltip } from "../../ui"
+import { ISelectProps, Select, SwitchInput, Tooltip } from "../../"
 import { ISettingData, useGlobalContext } from "../../../features/global"
 
 const dialog__section = css`

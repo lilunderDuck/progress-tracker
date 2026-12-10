@@ -3,10 +3,9 @@ package db
 import (
 	"errors"
 	"fmt"
-	"server/backend/debug"
-	"server/backend/flags"
 	"strconv"
 	"strings"
+	"toast/duckutils/backend/debug"
 )
 
 type Action string
@@ -63,7 +62,7 @@ func newEntryFromLine(line string) (*Entry, error) {
 
 	parts := strings.SplitN(line, " ", 4)
 	if len(parts) < 4 {
-		if flags.DEBUG_MODE {
+		if debug.IS_ENABLED {
 			debug.ErrLabelf("gdstore", "failed to parse entry, invalid format")
 		}
 		return nil, ErrBadLine
@@ -73,7 +72,7 @@ func newEntryFromLine(line string) (*Entry, error) {
 
 	keyLen, err := strconv.Atoi(parts[1])
 	if err != nil {
-		if flags.DEBUG_MODE {
+		if debug.IS_ENABLED {
 			debug.ErrLabelf("gdstore", "failed to parse key length:\n%v", err)
 		}
 		return nil, ErrBadLine
@@ -81,7 +80,7 @@ func newEntryFromLine(line string) (*Entry, error) {
 
 	valLen, err := strconv.Atoi(parts[2])
 	if err != nil {
-		if flags.DEBUG_MODE {
+		if debug.IS_ENABLED {
 			debug.ErrLabelf("gdstore", "failed to parse value length:\n%v", err)
 		}
 		return nil, ErrBadLine
@@ -108,7 +107,7 @@ func newEntryFromLine(line string) (*Entry, error) {
 	}
 
 	if len(value) != valLen {
-		if flags.DEBUG_MODE {
+		if debug.IS_ENABLED {
 			debug.ErrLabelf("gdstore", "mismatched length of entry value, expected %d, but got %d", valLen, len(value))
 		}
 		return nil, ErrBadLine

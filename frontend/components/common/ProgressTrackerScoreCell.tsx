@@ -3,7 +3,7 @@ import { type JSX } from "solid-js"
 import { css } from "molcss"
 // ...
 import { IEntryIncludedScore } from "../../api"
-import { Tooltip } from "../ui"
+import { Tooltip } from "../"
 
 const tableRow__score = css`
   width: 40px;

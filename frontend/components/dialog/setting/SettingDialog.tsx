@@ -1,7 +1,7 @@
 import { css } from "molcss"
 import "../../../assets/styles/scollbar.css"
 // ...
-import { Button, IDialogContentProps, Label, Tooltip } from "../../ui"
+import { Button, IDialogContentProps, Label, Tooltip } from "../../"
 import { SettingDialogButtonSection, SettingDialogSwitchSection } from "./SettingComponents"
 import { ProgressTrackerUndeterministicScoreCell } from "../../common"
 import { AnimeScoreNotesList, AnimeTrackerNote } from "../../../features/anime"

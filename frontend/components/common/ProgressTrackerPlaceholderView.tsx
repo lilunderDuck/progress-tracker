@@ -2,7 +2,7 @@ import { css } from "molcss"
 import { ParentProps, Show } from "solid-js"
 import { BiSolidBlanket } from "solid-icons/bi"
 // ...
-import { Tooltip } from "../ui"
+import { Tooltip } from "../"
 import { CompatibleProgressTrackerData, type ErrorStatus, FetchStatus, ProgressTrackerTableHandler } from "../../hook"
 import { SpinningCube } from "../loader"
 
