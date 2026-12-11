@@ -4,7 +4,7 @@ import { css } from "molcss"
 import "./AnimeProgressTrackerHead.css"
 // ...
 import { BaseTableRowComponentProps } from "../../../hook"
-import { Dialog, ProgressTrackerProgressCell, ProgressTrackerScoreCell, ProgressTrackerUndeterministicScoreCell, Tooltip } from "../../../components"
+import { Dialog, ProgressTrackerProgressCell, ProgressTrackerScoreCell, ProgressTrackerTableRow, ProgressTrackerUndeterministicScoreCell, Tooltip } from "../../../components"
 import { useGlobalContext } from "../../global"
 import { ALL_ANIME_CATEGORY_TYPES, AnimeTrackerEntry, AnimeTrackerNote } from "../api"
 
@@ -13,13 +13,6 @@ const row__root = css`
   align-items: center;
   border-radius: 6px;
   gap: 5px;
-  & .entry__editButton {
-    opacity: 0;
-  }
-
-  &:hover .entry__editButton {
-    opacity: 1;
-  }
 `
 
 const row__personalRatingScoreCell = css`
@@ -76,7 +69,7 @@ export function AnimeProgressTrackerRow(props: IAnimeProgressTrackerRowProps) {
   }
 
   return (
-    <div class={row__root} id={`entry_${props.rowIndex$}`}>
+    <ProgressTrackerTableRow rowId$={props.rowIndex$}>
       <div class={`table__extraLeftPadding ${row__nameWrap}`}>
         <Dialog
           dialogContent$={(dialogProps) => (
@@ -117,6 +110,6 @@ export function AnimeProgressTrackerRow(props: IAnimeProgressTrackerRowProps) {
           {props.notes}
         </Tooltip>
       </div>
-    </div>
+    </ProgressTrackerTableRow>
   )
 }
