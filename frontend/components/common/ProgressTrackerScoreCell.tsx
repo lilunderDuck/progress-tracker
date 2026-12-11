@@ -42,20 +42,20 @@ export function ProgressTrackerScoreCell<T extends number>(props: IProgressTrack
   }
 
   return (
-    <td class={props.class ?? ""}>
+    <div class={props.class ?? ""}>
       <div
         class={`${tableRow__score} ${getTextColor()}`}
         style={`background-color:${getScoreColor()}`}
       >
         {props.isScoreNotAvaliable$(props.scoreNotes ?? []) ? "N/A" : props.score}
       </div>
-    </td>
+    </div>
   )
 }
 
 export function ProgressTrackerUndeterministicScoreCell(props: { class?: string }) {
   return (
-    <td class={props.class ?? ""}>
+    <div class={props.class ?? ""}>
       <Tooltip label$="Undeterministic score" outlineColor$="var(--lavender)">
         <div
           class={`${tableRow__score} ${tableRow__scoreText} ${tableRow__notesIndicator}`}
@@ -64,7 +64,7 @@ export function ProgressTrackerUndeterministicScoreCell(props: { class?: string 
           U/D
         </div>
       </Tooltip>
-    </td>
+    </div>
   )
 }
 
