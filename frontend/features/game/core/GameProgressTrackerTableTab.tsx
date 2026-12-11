@@ -1,8 +1,10 @@
-// import { GameProgressTrackerTableHeader, AnimeTotalEntryCount } from "../components"
 import { GameProgressTrackerProvider, useGameProgressTrackerContext } from "../provider"
 import { ProgressTrackerPlaceholderView, ProgressTrackerTableHeader, ProgressTrackerTotalEntryCount } from "../../../components"
+import { lazy } from "solid-js"
 
 export default function GameProgressTrackerTableTab() {
+  const AddEntryDialog = lazy(() => import("../components/dialog/add-entry/AddEntryDialog"))
+
   const Wrapper = () => {
     const { handler$ } = useGameProgressTrackerContext()
 
@@ -10,7 +12,7 @@ export default function GameProgressTrackerTableTab() {
       <>
         <ProgressTrackerTableHeader 
           contextFn$={useGameProgressTrackerContext}
-          AddEntryDialogComponent$={() => <></>}
+          AddEntryDialogComponent$={AddEntryDialog}
         />
         <ProgressTrackerTotalEntryCount handler$={handler$} />
         <ProgressTrackerPlaceholderView handler$={handler$}>

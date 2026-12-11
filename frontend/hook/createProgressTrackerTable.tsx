@@ -28,23 +28,6 @@ const progressTracker__root = css`
   padding-bottom: 10rem;
 `
 
-const progressTracker__table = css`
-  border-collapse: collapse;
-  width: 100%;
-`
-
-const progressTracker__tableHead = css`
-  position: sticky;
-  top: 0px;
-  background-color: var(--mantle);
-  padding-block: 10px;
-  z-index: 5;
-  font-size: 17px;
-  & th {
-    user-select: none;
-  }
-`
-
 export function createProgressTrackerTable<T extends CompatibleProgressTrackerData>(
   name: string,
   options: ProgressTrackerFns<T>

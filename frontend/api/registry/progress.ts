@@ -17,41 +17,38 @@ type DeferredRegister<T extends string | number> = Record<T, IProgressMappingOpt
 export const PROGRESS_TYPE_REGISTRY: DeferredRegister<Progress> = {
   [Progress.COMPLETED]: {
     color$: "var(--green)",
-    name$: "completed",
+    name$: "Completed",
     shortenedName$: "finish",
   },
   [Progress.CURRENT]: {
     color$: "var(--sky)",
-    // dynamically updated as "read" on manga column or "watch" on anime column,
-    // the same applied with adding/updating entry dialog, it will be "reading"
-    // or "watching"
-    name$: "",
+    name$: "Current",
     shortenedName$: "",
   },
   [Progress.DROPPED]: {
     color$: "var(--red)",
-    name$: "dropped",
+    name$: "Dropped",
     shortenedName$: "drop",
   },
   [Progress.PAUSED]: {
     color$: "var(--yellow)",
-    name$: "paused",
+    name$: "Paused",
     shortenedName$: "pause",
   },
   [Progress.PLANNING]: {
     color$: "var(--pink)",
-    name$: "planning",
+    name$: "Planning",
     shortenedName$: "plan",
   },
   [Progress.NOT_SPECIFIED]: {
     color$: "var(--surface0)",
     // another special cases, this just renders a gray box
-    name$: "not specified",
+    name$: "Not specified",
     shortenedName$: "",
   },
   [Progress.WAITING]: {
     color$: "var(--teal)",
-    name$: "waiting",
+    name$: "Waiting",
     shortenedName$: "wait",
   }
 }

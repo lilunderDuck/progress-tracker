@@ -1,8 +1,7 @@
 import { Select, SelectItemComponentProps, Tag } from "../../../../../components"
 import { useAddEntryDialog } from "./AddEntryDialogProvider"
 import { ALL_PROGRESS_TYPE, Progress, PROGRESS_TYPE_REGISTRY} from "../../../../../api"
-import { AnimeTrackerCategory } from "../../../api"
-import { CATEGORY_REGISTRY } from "../../../../../../bin/provider"
+import { ANIME_CATEGORY_REGISTRY, AnimeTrackerCategory } from "../../../api"
 
 export default function CategoryFieldInfosTab() {
   return (
@@ -39,7 +38,7 @@ function CategoryFieldTab(props: { category$: AnimeTrackerCategory }) {
     )
   }
 
-  const displayName = CATEGORY_REGISTRY[props.category$].name$
+  const displayName = ANIME_CATEGORY_REGISTRY[props.category$].name$
 
   return (
     <Select 
