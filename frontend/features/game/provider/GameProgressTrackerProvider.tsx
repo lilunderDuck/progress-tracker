@@ -18,7 +18,7 @@ export function GameProgressTrackerProvider(props: ParentProps) {
     Progress.PLANNING
   ]
 
-  const handler = createProgressTrackerTable<IGameTrackerEntry>("Game", {
+  const handler = createProgressTrackerTable<IGameTrackerEntry>("game", {
     TableHeadComponent$: GameProgressTrackerHead,
     TableRowComponent$: GameProgressTrackerRow,
     filterEntryByName$(name, entries) {

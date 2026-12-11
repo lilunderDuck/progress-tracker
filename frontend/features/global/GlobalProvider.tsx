@@ -37,7 +37,8 @@ export function GlobalProvider(props: ParentProps) {
 
   const PROGRESS_TRACKER_PAGES_REGISTRY = [
     [ProgressTrackerType.ANIME, lazy(() => import("../anime"))],
-    [ProgressTrackerType.FILM, lazy(() => import("../films"))]
+    [ProgressTrackerType.FILM, lazy(() => import("../films"))],
+    [ProgressTrackerType.GAME, lazy(() => import("../game"))],
   ] satisfies [ProgressTrackerType, Component][]
 
   const PROGRESS_TRACKER_NAME_REGISTRY: Record<ProgressTrackerType, string> = {
