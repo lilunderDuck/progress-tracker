@@ -17,11 +17,10 @@ var appAssets embed.FS
 func main() {
 	appInstance := app.NewApp()
 	appInstance.Init(appAssets, "build/dist", "http://localhost:34540")
-	// common.EnsureDirIsCreated(internals.DATA_DIRECTORY)
-	// server := &http.Server{Addr: ":34540"}
 
 	routes.RegisterAnimeTrackerRoute()
 	routes.RegisterFilmTrackerRoute()
+	routes.RegisterGameTrackerRoute()
 
 	carriage.Register("/openSavedLocation", func(res http.ResponseWriter, req *http.Request) {
 		err := native.OpenExplorer(backend.DATA_DIRECTORY)
