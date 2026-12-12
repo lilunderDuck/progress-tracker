@@ -8,10 +8,11 @@ import (
 )
 
 type GameEntryData struct {
-	Name           string  `json:"name"                     validate:"required"`
-	Id             string  `json:"id,omitempty"`
-	PersonalRating float64 `json:"personalRating,omitempty"`
-	Notes          string  `json:"notes,omitempty"`
+	Name            string  `json:"name"                     validate:"required"`
+	Id              string  `json:"id,omitempty"`
+	PersonalRating  float64 `json:"personalRating,omitempty"`
+	CurrentProgress int     `json:"currentProgress,omitempty"`
+	Notes           string  `json:"notes,omitempty"`
 }
 
 func RegisterGameTrackerRoute() carriage.RouteCloseFn {

@@ -25,10 +25,6 @@ export function ProgressTagSelect(props: ProgressTagSelectProps) {
   return (
     <Select 
       {...props}
-      // {...retainer$.retain$(
-      //   `category.${props.category$}.currentProgress`,
-      //   initialData$?.category[props.category$]?.currentProgress
-      // )}
       multiple$={false}
       allOptions$={ALL_PROGRESS_TYPE}
       popoverContentWidth$="60%"

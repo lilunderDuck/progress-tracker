@@ -3,6 +3,7 @@ import { Dialog, ProgressTrackerNoteCell, ProgressTrackerProgressCell, ProgressT
 import { lazy } from "solid-js"
 import { IGameTrackerEntry } from "../api"
 import { head__progress, head__rating } from "./GameProgressTrackerHead"
+import { Progress } from "../../../api"
 
 const row__nameWrap = css`
   & > div {
@@ -52,6 +53,15 @@ export function GameProgressTrackerRow(props: IGameTrackerEntry & { rowIndex$: n
       <ProgressTrackerProgressCell 
         currentProgress$={props.currentProgress} 
         class={`${head__progress} ${row__displayCenter}`} 
+        formatProgressName$={(progress) => {
+          if (progress === Progress.CURRENT) {
+            return "play"
+          }
+
+          if (progress === Progress.DROPPED) {
+            return "stop"
+          }
+        }}
       />
 
       <ProgressTrackerScoreCell 

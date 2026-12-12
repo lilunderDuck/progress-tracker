@@ -17,7 +17,6 @@ const head__name = css`
 export const head__progress = css`
   width: 5rem;
   flex-shrink: 0;
-  padding-left: 10px;
 `
 
 export const head__rating = css`
@@ -33,7 +32,7 @@ export function GameProgressTrackerHead() {
   return (
     <div class={head__root}>
       <div class={head__name}>Game name</div>
-      <div class={head__progress}>Progress</div>
+      <div class={`${head__progress} table__extraLeftPadding`}>Progress</div>
       <div class={head__rating}>Rating</div>
       <div class={head__notes}>Notes</div>
     </div>

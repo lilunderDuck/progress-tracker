@@ -19,7 +19,7 @@ const dialog__buttonRow = css`
 `
 
 interface IAddEntryDialogProps extends IDialogContentProps {
-  initialData$?: unknown
+  initialData$?: IGameTrackerEntry
 }
 
 export default function AddEntryDialog(props: IAddEntryDialogProps) {
@@ -33,14 +33,14 @@ export default function AddEntryDialog(props: IAddEntryDialogProps) {
       </h2>
 
       <TextInput
-        {...retainer.retain$('name', '')}
+        {...retainer.retain$('name', props.initialData$?.name)}
         label="Name"
         placeholder="Game name"
         required
       />
 
       <ProgressTagSelect 
-        {...retainer.retain$('currentProgress')}
+        {...retainer.retain$('currentProgress', props.initialData$?.currentProgress)}
         getProgressText$={(progress) => {
           switch (progress) {
             case Progress.WAITING: return "Wait for release"
@@ -54,7 +54,7 @@ export default function AddEntryDialog(props: IAddEntryDialogProps) {
       />
 
       <NumberInput
-        {...retainer.retain$('personalRating')}
+        {...retainer.retain$('personalRating', props.initialData$?.personalRating)}
         label="Personal rating"
         placeholder="Your score"
         min={0}
@@ -63,7 +63,7 @@ export default function AddEntryDialog(props: IAddEntryDialogProps) {
       />
 
       <TextInput
-        {...retainer.retain$('notes')}
+        {...retainer.retain$('notes', props.initialData$?.notes)}
         label="Personal notes"
         placeholder="Your note for this"
         multiline$={true}
@@ -76,7 +76,8 @@ export default function AddEntryDialog(props: IAddEntryDialogProps) {
           Close
         </Button>
         <Button onClick={() => {
-          handler$.addEntry$(retainer.getData$())
+          const newData = retainer.getData$()
+          props.initialData$ ? handler$.updateEntry$(props.initialData$.id, newData) : handler$.addEntry$(newData)
           props.close$()
         }}>
           {props.initialData$ ? "Update" : "Add"} entry
