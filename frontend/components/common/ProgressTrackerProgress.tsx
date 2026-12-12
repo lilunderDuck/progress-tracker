@@ -17,8 +17,7 @@ const progress__tag = css`
 
 export function ProgressTrackerProgressCell(props: { 
   currentProgress$?: Progress
-  name$: string
-  isReading$: boolean
+  formatProgressName$?: (progress: Progress) => string | undefined
   class?: string
 }) {
   const currentProgress = () => props.currentProgress$ ?? Progress.NOT_SPECIFIED
@@ -30,9 +29,8 @@ export function ProgressTrackerProgressCell(props: {
 
   const displayedProgressName = () => {
     const progress = currentProgress()
-    if (progress === Progress.CURRENT) {
-      return props.isReading$ ? "read" : "watch"
-    }
+    const override = props.formatProgressName$?.(progress)
+    if (override) return override
 
     return PROGRESS_TYPE_REGISTRY[currentProgress()].shortenedName$
   }

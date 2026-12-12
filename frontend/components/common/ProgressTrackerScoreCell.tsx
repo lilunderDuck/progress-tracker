@@ -28,26 +28,18 @@ const tableRow__scoreText = css`
 interface IProgressTrackerScoreCellProps<T extends number> extends IEntryIncludedScore<T> {
   class?: string
   tooltipContent$?: JSX.Element
-  isScoreNotAvaliable$: (scoreNotes: T[]) => boolean
 }
 
 export function ProgressTrackerScoreCell<T extends number>(props: IProgressTrackerScoreCellProps<T>) {
-  const getScoreColor = () => getScoreBackgroundColor(
-    props.isScoreNotAvaliable$(props.scoreNotes ?? []) ? -1 : props.score
-  )
-
-  const getTextColor = () => {
-    const shouldTurnTextToBlack = props.score || props.isScoreNotAvaliable$(props.scoreNotes ?? [])
-    return shouldTurnTextToBlack ? tableRow__scoreText : "" // white
-  }
+  const getScoreColor = () => getScoreBackgroundColor(props.score)
 
   return (
     <div class={props.class ?? ""}>
       <div
-        class={`${tableRow__score} ${getTextColor()}`}
+        class={`${tableRow__score} ${tableRow__scoreText}`}
         style={`background-color:${getScoreColor()}`}
       >
-        {props.isScoreNotAvaliable$(props.scoreNotes ?? []) ? "N/A" : props.score}
+        {props.score}
       </div>
     </div>
   )

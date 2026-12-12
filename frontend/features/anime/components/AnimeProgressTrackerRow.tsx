@@ -4,33 +4,13 @@ import { css } from "molcss"
 import "./AnimeProgressTrackerHead.css"
 // ...
 import { BaseTableRowComponentProps } from "../../../hook"
-import { Dialog, ProgressTrackerProgressCell, ProgressTrackerScoreCell, ProgressTrackerTableRow, ProgressTrackerUndeterministicScoreCell, Tooltip } from "../../../components"
+import { Dialog, ProgressTrackerNoteCell, ProgressTrackerProgressCell, ProgressTrackerScoreCell, ProgressTrackerTableRow, ProgressTrackerUndeterministicScoreCell, Tooltip } from "../../../components"
 import { useGlobalContext } from "../../global"
 import { ALL_ANIME_CATEGORY_TYPES, AnimeTrackerEntry, AnimeTrackerNote } from "../api"
-
-const row__root = css`
-  display: flex;
-  align-items: center;
-  border-radius: 6px;
-  gap: 5px;
-`
+import { Progress } from "../../../api"
 
 const row__personalRatingScoreCell = css`
   place-items: center;
-`
-
-const row__notes = css`
-  width: 100%;
-  flex: 1;
-  overflow: hidden;
-  width: 100%;
-  & [data-corvu-tooltip-trigger] {
-    padding-inline: 5px;
-    user-select: none;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
 `
 
 const row__nameWrap = css`
@@ -59,10 +39,6 @@ export function AnimeProgressTrackerRow(props: IAnimeProgressTrackerRowProps) {
   const { setting$ } = useGlobalContext()
   const AddEntryDialog = lazy(() => import("./dialog/add-entry/AddEntryDialog"))
 
-  const isScoreNoteNotAvaliable = (scoreNote: AnimeTrackerNote[]) => {
-    return scoreNote.includes(AnimeTrackerNote.SCORE_NOT_AVAILABLE)
-  }
-
   const shouldShowUndeterministicScore = () => {
     const isMangaIncludingOneShot = props.category.manga?.scoreNotes?.includes(AnimeTrackerNote.ONE_SHOT) ?? false
     return isMangaIncludingOneShot && setting$().anime_showUndeterministicScore
@@ -87,8 +63,11 @@ export function AnimeProgressTrackerRow(props: IAnimeProgressTrackerRowProps) {
       <For each={ALL_ANIME_CATEGORY_TYPES}>
         {type => (
           <ProgressTrackerProgressCell
-            name$={props.name}
-            isReading$={type !== "anime"}
+            formatProgressName$={(progress) => {
+              if (progress === Progress.CURRENT) {
+                return type !== "anime" ? "read" : "watch"
+              }
+            }}
             currentProgress$={props.category[type]?.currentProgress}
             class={`${type == "anime" ? "table__extraLeftPadding" : undefined}`}
           />
@@ -99,17 +78,12 @@ export function AnimeProgressTrackerRow(props: IAnimeProgressTrackerRowProps) {
         <ProgressTrackerScoreCell
           score={props.personalRating}
           class={`${row__personalRatingScoreCell} table__extraLeftPadding`}
-          isScoreNotAvaliable$={isScoreNoteNotAvaliable}
         />
       }>
         <ProgressTrackerUndeterministicScoreCell class={`${row__personalRatingScoreCell} table__extraLeftPadding`} />
       </Show>
 
-      <div class={`${row__notes} table__extraLeftPadding`}>
-        <Tooltip label$={props.notes}>
-          {props.notes}
-        </Tooltip>
-      </div>
+      <ProgressTrackerNoteCell notes$={props.notes} />
     </ProgressTrackerTableRow>
   )
 }

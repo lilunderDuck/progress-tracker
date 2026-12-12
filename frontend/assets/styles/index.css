@@ -149,3 +149,7 @@ code {
   background-color: var(--surface0);
   font-size: 15px;
 }
+
+.table__extraLeftPadding {
+  padding-left: 10px;
+}

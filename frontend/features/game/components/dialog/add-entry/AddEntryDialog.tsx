@@ -4,6 +4,7 @@ import { Button, IDialogContentProps, TextInput, NumberInput, ProgressTagSelect 
 import { Progress } from "../../../../../api"
 import { createFormValueRetainer } from "../../../../../hook"
 import { IGameTrackerEntry } from "../../../api"
+import { useGameProgressTrackerContext } from "../../../provider"
 
 const dialog__content = css`
   width: 60%;
@@ -22,6 +23,7 @@ interface IAddEntryDialogProps extends IDialogContentProps {
 }
 
 export default function AddEntryDialog(props: IAddEntryDialogProps) {
+  const { handler$ } = useGameProgressTrackerContext()
   const retainer = createFormValueRetainer<IGameTrackerEntry>()
 
   return (
@@ -44,6 +46,7 @@ export default function AddEntryDialog(props: IAddEntryDialogProps) {
             case Progress.WAITING: return "Wait for release"
             case Progress.CURRENT: return "Currently playing"
             case Progress.COMPLETED: return "Finished playing"
+            case Progress.DROPPED: return "Stopped playing"
             default: break
           }
         }}
@@ -73,7 +76,7 @@ export default function AddEntryDialog(props: IAddEntryDialogProps) {
           Close
         </Button>
         <Button onClick={() => {
-          console.log(retainer.getData$())
+          handler$.addEntry$(retainer.getData$())
           props.close$()
         }}>
           {props.initialData$ ? "Update" : "Add"} entry
